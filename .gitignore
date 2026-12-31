@@ -4,15 +4,13 @@ FloatNote.data.json.bak
 FloatNote.data.json.tmp
 FloatNote.images/
 
-# 编译中间目录与构建产物
+# 编译中间目录与调试符号（FloatNote.exe 与 ocr/*.dll 随仓库提交供他人直接使用）
 bin/
 obj/
 .vs/
 *.user
 *.suo
-FloatNote.exe
 FloatNote.pdb
-ocr/FloatNote.NativeOcr.dll
 ocr/FloatNote.NativeOcr.pdb
 
 # 打包生成的发布压缩包
