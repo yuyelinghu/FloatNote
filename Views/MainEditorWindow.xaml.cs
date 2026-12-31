@@ -44,8 +44,12 @@ namespace FloatNote.Views
         private List<ParagraphBlockMeta> _lastClearedBlocks;
 
         private bool _suppressTypographyPopupEvents;
+        private bool _typographyFontsLoaded;
         private List<FontOption> _allFontOptions;
         private string _lastUsedBgId = "yellow";
+
+        private readonly DispatcherTimer _stickySyncTimer;
+        private readonly DispatcherTimer _collapseTrimTimer;
 
         private Paragraph _hoveredParagraph;
         private Paragraph _activeHandleParagraph;
@@ -72,6 +76,25 @@ namespace FloatNote.Views
             _autoSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(360) };
             _autoSaveTimer.Tick += AutoSaveTimer_Tick;
 
+            _stickySyncTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+            _stickySyncTimer.Tick += (s, e) =>
+            {
+                _stickySyncTimer.Stop();
+                if (_currentNote != null)
+                    _app.RefreshDesktopStickyForNote(_currentNote);
+            };
+
+            _collapseTrimTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+            _collapseTrimTimer.Tick += (s, e) =>
+            {
+                _collapseTrimTimer.Stop();
+                if (!IsVisible)
+                {
+                    GC.Collect(2, GCCollectionMode.Optimized);
+                    GC.WaitForPendingFinalizers();
+                }
+            };
+
             _notesView = new ListCollectionView(_app.Manager.Notes);
             _notesView.Filter = FilterNotePredicate;
             NotesListBox.ItemsSource = _notesView;
@@ -87,7 +110,6 @@ namespace FloatNote.Views
 
             BuildColorSwatches();
             BuildFloatingMarkerDots();
-            InitTypographyPopupList();
             ApplySettingsToWindow();
             ApplyTypographySettings();
             SelectInitialNote();
@@ -1117,8 +1139,12 @@ namespace FloatNote.Views
             _app.RefreshAllDesktopStickies();
         }
 
-        private void InitTypographyPopupList()
+        private void EnsureTypographyPopupListLoaded()
         {
+            if (_typographyFontsLoaded)
+                return;
+
+            _typographyFontsLoaded = true;
             _allFontOptions = new List<FontOption>(App.CuratedFonts);
 
             try
@@ -1200,6 +1226,7 @@ namespace FloatNote.Views
 
         private void FontMenuBtn_Click(object sender, RoutedEventArgs e)
         {
+            EnsureTypographyPopupListLoaded();
             SyncTypographyPopupControls();
             TypographyPopup.IsOpen = !TypographyPopup.IsOpen;
         }
@@ -1665,6 +1692,7 @@ namespace FloatNote.Views
 
         public void OpenAndFocus(NoteItem targetNote)
         {
+            _collapseTrimTimer.Stop();
             if (WindowState == WindowState.Minimized)
                 WindowState = WindowState.Normal;
 
@@ -1701,6 +1729,10 @@ namespace FloatNote.Views
                 NotesListBox.SelectedItem = _app.Manager.Notes[0];
                 TopTabsListBox.SelectedItem = _app.Manager.Notes[0];
                 BindNoteToEditor(_app.Manager.Notes[0]);
+            }
+            else if (_currentNote != null && _thumbnails.Count == 0 && _currentNote.ImageCount > 0)
+            {
+                RefreshThumbnailStrip();
             }
 
             // 跨越 Windows 前台焦点锁，确保即使未开「置顶」也 100% 浮现到所有软件最上层
@@ -1776,9 +1808,13 @@ namespace FloatNote.Views
             if (EditorReminderPopup != null)
                 EditorReminderPopup.IsOpen = false;
             FlushPendingSave();
+            _thumbnails.Clear();
+            ThumbnailStripBorder.Visibility = Visibility.Collapsed;
             Hide();
             if (_app.BallWindow != null)
                 Win32WindowHelper.EnsureTopmostNoActivate(_app.BallWindow);
+            _collapseTrimTimer.Stop();
+            _collapseTrimTimer.Start();
         }
 
         private void BindNoteToEditor(NoteItem note)
@@ -1857,7 +1893,16 @@ namespace FloatNote.Views
                 RecordUndoSnapshot(explicitCommand);
             }
 
-            _app.RefreshDesktopStickyForNote(_currentNote);
+            if (explicitCommand)
+            {
+                _stickySyncTimer.Stop();
+                _app.RefreshDesktopStickyForNote(_currentNote);
+            }
+            else
+            {
+                _stickySyncTimer.Stop();
+                _stickySyncTimer.Start();
+            }
             ScheduleAutoSave();
         }
 
@@ -2193,6 +2238,12 @@ namespace FloatNote.Views
         public void FlushPendingSave()
         {
             _autoSaveTimer.Stop();
+            if (_stickySyncTimer.IsEnabled)
+            {
+                _stickySyncTimer.Stop();
+                if (_currentNote != null)
+                    _app.RefreshDesktopStickyForNote(_currentNote);
+            }
             if (!_hasPendingSave)
                 return;
 
@@ -2450,7 +2501,8 @@ namespace FloatNote.Views
 
             _currentNote.Title = TitleTextBox.Text;
             _currentNote.Touch();
-            _app.RefreshDesktopStickyForNote(_currentNote);
+            _stickySyncTimer.Stop();
+            _stickySyncTimer.Start();
             ScheduleAutoSave();
         }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -140,7 +140,7 @@ namespace FloatNote.Views
             if (!IsOrbHovered || !ShouldAllowHoverPreview())
                 return;
 
-            _app.PreviewWindow.ShowNearBall(this);
+            _app.EnsurePreviewWindow().ShowNearBall(this);
         }
 
         private void HoverHideTimer_Tick(object sender, EventArgs e)

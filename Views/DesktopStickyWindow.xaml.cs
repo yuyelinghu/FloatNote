@@ -30,6 +30,7 @@ namespace FloatNote.Views
         private bool _isImeComposing;
         private bool _isReadyForBoundsSave;
         private bool _isSubMenuOpen;
+        private bool _pendingMainEditorSync;
 
         private string _lastUsedBgId = "yellow";
         private Paragraph _hoveredParagraph;
@@ -1853,14 +1854,22 @@ namespace FloatNote.Views
             }
 
             UpdateBadgesAndPlaceholder();
-            NotifyMainEditorAndScheduleSave();
+            NotifyMainEditorAndScheduleSave(explicitCommand);
         }
 
-        private void NotifyMainEditorAndScheduleSave()
+        private void NotifyMainEditorAndScheduleSave(bool immediateMainSync = true)
         {
-            if (_app.EditorWindow != null && _app.EditorWindow.IsVisible)
+            if (immediateMainSync)
             {
-                _app.EditorWindow.RefreshIfDisplayingNote(_note);
+                _pendingMainEditorSync = false;
+                if (_app.EditorWindow != null && _app.EditorWindow.IsVisible)
+                {
+                    _app.EditorWindow.RefreshIfDisplayingNote(_note);
+                }
+            }
+            else
+            {
+                _pendingMainEditorSync = true;
             }
 
             _saveDebounceTimer.Stop();
@@ -1875,6 +1884,14 @@ namespace FloatNote.Views
         public void FlushSaveImmediately()
         {
             _saveDebounceTimer.Stop();
+            if (_pendingMainEditorSync)
+            {
+                _pendingMainEditorSync = false;
+                if (_app.EditorWindow != null && _app.EditorWindow.IsVisible)
+                {
+                    _app.EditorWindow.RefreshIfDisplayingNote(_note);
+                }
+            }
             _app.Manager.Save();
             _app.Manager.NotifyContentUpdated();
         }

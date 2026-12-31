@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -89,12 +89,31 @@ namespace FloatNote
             Reminders.ReminderDue += OnReminderDue;
             SetupTrayIcon();
 
-            PreviewWindow = new HoverPreviewWindow(this);
-            EditorWindow = new MainEditorWindow(this);
+            PreviewWindow = null;
+            EditorWindow = null;
             BallWindow = new FloatingBallWindow(this);
             BallWindow.Show();
 
             RestorePinnedDesktopStickies();
+
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                GC.Collect(1, GCCollectionMode.Optimized);
+            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        }
+
+        public HoverPreviewWindow EnsurePreviewWindow()
+        {
+            if (PreviewWindow == null)
+                PreviewWindow = new HoverPreviewWindow(this);
+            return PreviewWindow;
+        }
+
+        public MainEditorWindow EnsureEditorWindow()
+        {
+            if (EditorWindow == null)
+                EditorWindow = new MainEditorWindow(this);
+            return EditorWindow;
         }
 
         public async Task<Bitmap> CaptureScreenRegionAsync(string hintMessage)
@@ -1222,10 +1241,7 @@ namespace FloatNote
             if (PreviewWindow != null)
                 PreviewWindow.HideImmediately();
 
-            if (EditorWindow == null)
-                EditorWindow = new MainEditorWindow(this);
-
-            EditorWindow.OpenAndFocus(targetNote);
+            EnsureEditorWindow().OpenAndFocus(targetNote);
         }
 
         public void CreateAndOpenNote()

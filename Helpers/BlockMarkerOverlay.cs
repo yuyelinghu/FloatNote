@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
@@ -19,7 +19,27 @@ namespace FloatNote.Helpers
             public Paragraph TargetParagraph;
         }
 
+        private static readonly Typeface s_NumberTypeface =
+            new Typeface(new FontFamily("Segoe UI, Microsoft YaHei"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+        private static readonly Pen s_CheckMarkPen = CreateFrozenCheckMarkPen();
+
+        private static Pen CreateFrozenCheckMarkPen()
+        {
+            Pen p = new Pen(Brushes.White, 1.9)
+            {
+                StartLineCap = PenLineCap.Round,
+                EndLineCap = PenLineCap.Round,
+                LineJoin = PenLineJoin.Round
+            };
+            p.Freeze();
+            return p;
+        }
+
         private RichTextBox _targetRtb;
+        private Brush _cachedAccentBrush;
+        private Pen _cachedHollowBulletPen;
+        private Brush _cachedMutedBrush;
+        private Pen _cachedUncheckedBoxPen;
         private readonly List<CheckboxHitZone> _checkboxZones = new List<CheckboxHitZone>();
 
         public BlockMarkerOverlay()
@@ -110,16 +130,25 @@ namespace FloatNote.Helpers
             Brush mutedBrush = (Application.Current.Resources["TextMutedBrush"] as Brush) ?? Brushes.Gray;
             Brush secondaryBrush = (Application.Current.Resources["TextSecondaryBrush"] as Brush) ?? Brushes.DimGray;
 
-            Pen hollowBulletPen = new Pen(accentBrush, 1.6);
-            Pen uncheckedBoxPen = new Pen(mutedBrush, 1.5);
-            Pen checkMarkPen = new Pen(Brushes.White, 1.9)
+            if (!ReferenceEquals(_cachedAccentBrush, accentBrush) || _cachedHollowBulletPen == null)
             {
-                StartLineCap = PenLineCap.Round,
-                EndLineCap = PenLineCap.Round,
-                LineJoin = PenLineJoin.Round
-            };
+                _cachedAccentBrush = accentBrush;
+                _cachedHollowBulletPen = new Pen(accentBrush, 1.6);
+                if (accentBrush.IsFrozen)
+                    _cachedHollowBulletPen.Freeze();
+            }
+            if (!ReferenceEquals(_cachedMutedBrush, mutedBrush) || _cachedUncheckedBoxPen == null)
+            {
+                _cachedMutedBrush = mutedBrush;
+                _cachedUncheckedBoxPen = new Pen(mutedBrush, 1.5);
+                if (mutedBrush.IsFrozen)
+                    _cachedUncheckedBoxPen.Freeze();
+            }
 
-            Typeface numberTypeface = new Typeface(new FontFamily("Segoe UI, Microsoft YaHei"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+            Pen hollowBulletPen = _cachedHollowBulletPen;
+            Pen uncheckedBoxPen = _cachedUncheckedBoxPen;
+            Pen checkMarkPen = s_CheckMarkPen;
+            Typeface numberTypeface = s_NumberTypeface;
             double baseFontSize = Math.Max(12.0, _targetRtb.FontSize);
             double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
