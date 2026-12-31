@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -1597,10 +1597,12 @@ namespace FloatNote.Views
             _suppressEditorEvents = true;
             try
             {
+                TitleTextBox.Text = note.Title;
                 PinNoteToggle.IsChecked = note.IsPinned;
                 if (PinDesktopToggle != null)
                     PinDesktopToggle.IsChecked = note.IsDesktopPinned;
                 UpdateEditorReminderButtonLabel();
+                UpdateSwatchSelectionVisual();
 
                 RichNoteHelper.LoadIntoRichTextBox(
                     ContentRichBox,

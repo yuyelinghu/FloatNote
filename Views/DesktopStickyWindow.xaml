@@ -1,13 +1,13 @@
-﻿<Window x:Class="FloatNote.Views.DesktopStickyWindow"
+<Window x:Class="FloatNote.Views.DesktopStickyWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:helpers="clr-namespace:FloatNote.Helpers"
         Title="桌面待办贴"
-        Width="340"
-        Height="320"
-        MinWidth="230"
-        MinHeight="160"
+        Width="350"
+        Height="330"
+        MinWidth="240"
+        MinHeight="165"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -15,6 +15,7 @@
         ShowInTaskbar="False"
         MouseEnter="Window_MouseEnter"
         MouseLeave="Window_MouseLeave"
+        PreviewKeyDown="Window_PreviewKeyDown"
         PreviewMouseWheel="Window_PreviewMouseWheel"
         LocationChanged="Window_BoundsChanged"
         SizeChanged="Window_BoundsChanged"
@@ -112,22 +113,47 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- 第一行：标题 + 状态小徽章 -->
+                    <!-- 第一行：标题（支持单击直接改名，按住拖动移动位置） + 状态小徽章 -->
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock x:Name="StickyTitleText"
-                                   Grid.Column="0"
-                                   Text="今日待办"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"
-                                   FontFamily="STXihei, DengXian, Microsoft YaHei"
-                                   FontSize="15.5"
-                                   FontWeight="Bold"
-                                   TextTrimming="CharacterEllipsis"
-                                   VerticalAlignment="Center"/>
+                        <Grid Grid.Column="0">
+                            <TextBlock x:Name="StickyTitleText"
+                                       Text="今日待办"
+                                       ToolTip="单击可直接修改标题 · 按住拖动可移动贴纸 · 双击在主面板打开"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       FontFamily="STXihei, DengXian, Microsoft YaHei"
+                                       FontSize="15.5"
+                                       FontWeight="Bold"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"
+                                       MouseLeftButtonDown="StickyTitleText_MouseLeftButtonDown"
+                                       MouseMove="StickyTitleText_MouseMove"
+                                       MouseLeftButtonUp="StickyTitleText_MouseLeftButtonUp"/>
+
+                            <Border x:Name="StickyTitleEditBorder"
+                                    Visibility="Collapsed"
+                                    Background="{DynamicResource GlassInputBgBrush}"
+                                    BorderBrush="{DynamicResource CaretAccentBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="6,2">
+                                <TextBox x:Name="StickyTitleEditBox"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
+                                         CaretBrush="{DynamicResource CaretAccentBrush}"
+                                         SelectionBrush="{DynamicResource SelectionHighlightBrush}"
+                                         FontFamily="STXihei, DengXian, Microsoft YaHei"
+                                         FontSize="14.5"
+                                         FontWeight="SemiBold"
+                                         KeyDown="StickyTitleEditBox_KeyDown"
+                                         LostKeyboardFocus="StickyTitleEditBox_LostKeyboardFocus"/>
+                            </Border>
+                        </Grid>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
                             <!-- 待办进度小胶囊 (如 ✓ 2/5) -->
@@ -192,55 +218,90 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Button x:Name="QuickAddTodoBtn"
-                                    Grid.Column="0"
-                                    Content="＋待办"
-                                    ToolTip="在末尾新增一条待办项"
-                                    Style="{StaticResource MiniIconButtonStyle}"
-                                    Foreground="{DynamicResource CaretAccentBrush}"
-                                    FontWeight="SemiBold"
-                                    FontSize="12"
-                                    Padding="7,3"
-                                    Click="QuickAddTodoBtn_Click"/>
+                            <!-- 左侧编辑快捷按钮：新增待办 + 段落排版(H1-H3/列表/代码) + 荧光笔高亮 + 卡片标签色 -->
+                            <StackPanel x:Name="EditToolsGroup" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="QuickAddTodoBtn"
+                                        Content="＋待办"
+                                        ToolTip="在末尾新增一条待办项 (Ctrl+D 切换当前行待办)"
+                                        Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}"
+                                        Foreground="{DynamicResource CaretAccentBrush}"
+                                        FontWeight="SemiBold"
+                                        FontSize="11.8"
+                                        Padding="6,3"
+                                        Click="QuickAddTodoBtn_Click"/>
+
+                                <Button x:Name="ToolbarBlockFormatBtn"
+                                        Content="¶ 标题/列表"
+                                        ToolTip="切换段落格式：H1~H3 标题 / 有序列表 / 无序列表 / 待办 / 代码块 / 引用"
+                                        Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}"
+                                        FontSize="11.8"
+                                        Padding="6,3"
+                                        Click="ToolbarBlockFormatBtn_Click"/>
+
+                                <Button x:Name="ToolbarHighlightBtn"
+                                        Content="🖍"
+                                        ToolTip="高亮/变色选中文字（选中文字会自动弹出荧光笔色板，或按 Ctrl+H）"
+                                        Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}"
+                                        FontSize="11.8"
+                                        Padding="5,3"
+                                        Click="ToolbarHighlightBtn_Click"/>
+
+                                <Button x:Name="ColorTagMenuBtn"
+                                        Content="🎨"
+                                        ToolTip="更换这张桌面贴的顶部标签颜色"
+                                        Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}"
+                                        FontSize="11.8"
+                                        Padding="5,3"
+                                        Click="ColorTagMenuBtn_Click"/>
+                            </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button x:Name="ReminderBtn"
                                         Content="⏰"
                                         ToolTip="设置到期提醒时间"
+                                        Focusable="False"
                                         Style="{StaticResource MiniIconButtonStyle}"
                                         FontSize="12"
-                                        Padding="6,3"
+                                        Padding="5,3"
                                         Click="ReminderBtn_Click"/>
 
                                 <Button x:Name="OpacityBtn"
                                         Content="◐"
                                         ToolTip="切换贴纸透明度（也可按住 Alt + 鼠标滚轮无级调节）"
+                                        Focusable="False"
                                         Style="{StaticResource MiniIconButtonStyle}"
                                         FontSize="12.5"
-                                        Padding="6,3"
+                                        Padding="5,3"
                                         Click="OpacityBtn_Click"/>
 
                                 <Button x:Name="LockMenuBtn"
                                         Content="🔒"
                                         ToolTip="锁定位置防误触 / 开启鼠标穿透水印模式"
+                                        Focusable="False"
                                         Style="{StaticResource MiniIconButtonStyle}"
                                         FontSize="12"
-                                        Padding="6,3"
+                                        Padding="5,3"
                                         Click="LockMenuBtn_Click"/>
 
                                 <Button Content="↗"
-                                        ToolTip="在主面板中打开详细排版"
+                                        ToolTip="在主面板中打开详细查看"
+                                        Focusable="False"
                                         Style="{StaticResource MiniIconButtonStyle}"
                                         FontSize="12.5"
-                                        Padding="6,3"
+                                        Padding="5,3"
                                         Click="OpenInMainBtn_Click"/>
 
                                 <Button Content="✕"
                                         ToolTip="从桌面取下（内容仍保留在主面板便签列表中）"
+                                        Focusable="False"
                                         Style="{StaticResource MiniIconButtonStyle}"
                                         Foreground="{DynamicResource DangerTextBrush}"
                                         FontSize="12"
-                                        Padding="6,3"
+                                        Padding="5,3"
                                         Click="UnpinFromDesktopBtn_Click"/>
                             </StackPanel>
                         </Grid>
@@ -309,33 +370,251 @@
                 </Border>
             </Popup>
 
-            <!-- 正文与可点击待办清单区 -->
-            <Grid Grid.Row="3">
+            <!-- 正文、标题排版、荧光笔标记与可点击待办清单区 -->
+            <Grid x:Name="StickyBodyContainer"
+                  Grid.Row="3"
+                  MouseMove="StickyBodyContainer_MouseMove"
+                  MouseLeave="StickyBodyContainer_MouseLeave">
                 <RichTextBox x:Name="StickyRichBox"
                              Background="Transparent"
                              BorderThickness="0"
                              Foreground="{DynamicResource TextPrimaryBrush}"
                              CaretBrush="{DynamicResource CaretAccentBrush}"
                              SelectionBrush="{DynamicResource SelectionHighlightBrush}"
-                             IsUndoEnabled="True"
+                             IsInactiveSelectionHighlightEnabled="True"
+                             IsUndoEnabled="False"
                              FontSize="14.5"
-                             Padding="14,6,12,12"
+                             Padding="26,6,12,12"
                              AcceptsReturn="True"
+                             AcceptsTab="True"
                              VerticalScrollBarVisibility="Auto"
                              HorizontalScrollBarVisibility="Disabled"
                              ScrollViewer.ScrollChanged="StickyRichBox_ScrollChanged"
                              PreviewMouseLeftButtonDown="StickyRichBox_PreviewMouseLeftButtonDown"
+                             PreviewMouseLeftButtonUp="StickyRichBox_PreviewMouseLeftButtonUp"
                              PreviewKeyDown="StickyRichBox_PreviewKeyDown"
-                             TextChanged="StickyRichBox_TextChanged"/>
+                             PreviewKeyUp="StickyRichBox_PreviewKeyUp"
+                             LostKeyboardFocus="StickyRichBox_LostKeyboardFocus"
+                             TextChanged="StickyRichBox_TextChanged">
+                    <RichTextBox.ContextMenu>
+                        <ContextMenu Opened="StickyContextMenu_Opened">
+                            <MenuItem x:Name="CtxUndoItem" Header="↶  撤销上一步 (Ctrl+Z)" Click="CtxUndo_Click"/>
+                            <MenuItem x:Name="CtxRedoItem" Header="↷  重做 (Ctrl+Y)" Click="CtxRedo_Click"/>
+                            <Separator/>
+                            <MenuItem Header="¶  段落格式（标题 / 列表 / 代码块）">
+                                <MenuItem Header="T    普通正文" Tag="body" Click="BlockKindTile_Click"/>
+                                <MenuItem Header="H₁   一级大标题 (Ctrl+1)" Tag="h1" Click="BlockKindTile_Click"/>
+                                <MenuItem Header="H₂   二级中标题 (Ctrl+2)" Tag="h2" Click="BlockKindTile_Click"/>
+                                <MenuItem Header="H₃   三级小标题 (Ctrl+3)" Tag="h3" Click="BlockKindTile_Click"/>
+                                <Separator/>
+                                <MenuItem Header="1.   有序编号列表" Tag="ol" Click="BlockKindTile_Click"/>
+                                <MenuItem Header="•    无序圆点列表" Tag="ul" Click="BlockKindTile_Click"/>
+                                <MenuItem Header="☑    待办复选框 (Ctrl+D)" Tag="todo" Click="BlockKindTile_Click"/>
+                                <Separator/>
+                                <MenuItem Header="{}{ }   代码块" Tag="code" Click="BlockKindTile_Click"/>
+                                <MenuItem Header="❝    引用块" Tag="quote" Click="BlockKindTile_Click"/>
+                                <Separator/>
+                                <MenuItem Header="⇥    增加缩进 (Tab)" Click="BlockIndentIncrease_Click"/>
+                                <MenuItem Header="⇤    减少缩进 (Shift+Tab)" Click="BlockIndentDecrease_Click"/>
+                                <Separator/>
+                                <MenuItem Header="✨   一键将 Markdown 符号转为排版" Click="ConvertMarkdownBtn_Click"/>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxMarkSubMenu" Header="🖍️  标记选中关键字">
+                                <MenuItem Header="🟡  荧光黄高亮 (Ctrl+H)" Tag="yellow" Click="CtxHighlightBg_Click"/>
+                                <MenuItem Header="🟢  薄荷绿高亮" Tag="green" Click="CtxHighlightBg_Click"/>
+                                <MenuItem Header="🔵  晴空蓝高亮" Tag="blue" Click="CtxHighlightBg_Click"/>
+                                <MenuItem Header="🩷  樱花粉高亮" Tag="pink" Click="CtxHighlightBg_Click"/>
+                                <MenuItem Header="🟣  紫罗兰高亮" Tag="purple" Click="CtxHighlightBg_Click"/>
+                                <Separator/>
+                                <MenuItem Header="🔴  醒目红字" Tag="red" Click="CtxHighlightFg_Click"/>
+                                <MenuItem Header="🟠  琥珀橙字" Tag="orange" Click="CtxHighlightFg_Click"/>
+                                <MenuItem Header="🔷  深海蓝字" Tag="blue" Click="CtxHighlightFg_Click"/>
+                                <Separator/>
+                                <MenuItem Header="𝐁  加粗文字 (Ctrl+B)" Click="MarkerBoldBtn_Click"/>
+                                <MenuItem Header="U̲  下划线 (Ctrl+U)" Click="MarkerUnderlineBtn_Click"/>
+                                <MenuItem Header="✨  标记全文所有相同词" Click="MarkerAllSameWordBtn_Click"/>
+                                <Separator/>
+                                <MenuItem Header="✕  清除选中处标记" Click="MarkerClearBtn_Click"/>
+                            </MenuItem>
+                            <MenuItem x:Name="CtxColorTagMenu" Header="🎨  更换卡片标签颜色"/>
+                            <Separator/>
+                            <MenuItem Header="✏️  修改卡片标题" Click="EditTitleMenuItem_Click"/>
+                            <MenuItem Header="🕒  在光标处插入当前时间" Click="InsertTimeMenuItem_Click"/>
+                            <Separator/>
+                            <MenuItem x:Name="CtxCutItem" Header="✂️  剪切 (Ctrl+X)" Click="CtxCut_Click"/>
+                            <MenuItem x:Name="CtxCopyItem" Header="📋  复制选中内容 (Ctrl+C)" Click="CtxCopy_Click"/>
+                            <MenuItem x:Name="CtxPasteItem" Header="📥  粘贴纯文本 (Ctrl+V)" Click="CtxPaste_Click"/>
+                            <MenuItem Header="🔤  全选 (Ctrl+A)" Click="CtxSelectAll_Click"/>
+                            <Separator/>
+                            <MenuItem Header="↗  在主面板中打开" Click="OpenInMainBtn_Click"/>
+                            <MenuItem Header="📍  从桌面取下此贴" Click="UnpinFromDesktopBtn_Click"/>
+                        </ContextMenu>
+                    </RichTextBox.ContextMenu>
+                </RichTextBox>
 
                 <helpers:BlockMarkerOverlay x:Name="StickyMarkerOverlay"/>
 
+                <!-- 左侧悬浮段落手柄按钮 (⋮⋮) -->
+                <Canvas IsHitTestVisible="True">
+                    <Button x:Name="StickyGutterHandleBtn"
+                            Canvas.Left="2"
+                            Canvas.Top="8"
+                            Visibility="Collapsed"
+                            Focusable="False"
+                            ToolTip="点击切换段落格式：标题 H1~H3 / 有序列表 / 无序列表 / 待办 / 代码块 / 引用"
+                            Style="{StaticResource MiniIconButtonStyle}"
+                            Padding="4,2"
+                            Click="StickyGutterHandleBtn_Click">
+                        <TextBlock Text="⋮⋮"
+                                   FontWeight="Bold"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                    </Button>
+                </Canvas>
+
+                <!-- 飞书同款：双排图标段落格式浮窗 -->
+                <Popup x:Name="StickyBlockFormatPopup"
+                       PlacementTarget="{Binding ElementName=StickyGutterHandleBtn}"
+                       Placement="Bottom"
+                       VerticalOffset="4"
+                       HorizontalOffset="-2"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       Focusable="False"
+                       PopupAnimation="Fade">
+                    <Border Width="264"
+                            Margin="8"
+                            CornerRadius="13"
+                            Background="{DynamicResource MenuBgBrush}"
+                            BorderBrush="{DynamicResource MenuBorderBrush}"
+                            BorderThickness="1.2"
+                            Padding="9,9"
+                            Focusable="False">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.26" Color="#0F172A"/>
+                        </Border.Effect>
+
+                        <StackPanel Focusable="False">
+                            <!-- 第一排：T | H1 | H2 | H3 | 有序列表 | 无序列表 -->
+                            <UniformGrid Columns="6" Margin="0,0,0,5">
+                                <Button Content="T" ToolTip="普通正文" Tag="body" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14" FontWeight="SemiBold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="H₁" ToolTip="一级标题 (Ctrl+1 或 # + 空格)" Tag="h1" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14" FontWeight="Bold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="H₂" ToolTip="二级标题 (Ctrl+2 或 ## + 空格)" Tag="h2" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14" FontWeight="Bold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="H₃" ToolTip="三级标题 (Ctrl+3 或 ### + 空格)" Tag="h3" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14" FontWeight="Bold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="1≡" ToolTip="有序列表 (1. + 空格)" Tag="ol" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="13.5" FontWeight="SemiBold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="•≡" ToolTip="无序列表 (- + 空格)" Tag="ul" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14" FontWeight="Bold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                            </UniformGrid>
+
+                            <!-- 第二排：待办 | 代码块 | 引用 | 减少缩进 | 增加缩进 | Markdown 转换 -->
+                            <UniformGrid Columns="6">
+                                <Button Content="☑" ToolTip="待办事项 (Ctrl+D 或 [] + 空格)" Tag="todo" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14.5" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="{}{ }" ToolTip="代码块 (``` + 空格)" Tag="code" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontFamily="Consolas" FontSize="13" FontWeight="Bold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="❝" ToolTip="引用块 (> + 空格)" Tag="quote" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="15.5" FontWeight="Bold" Padding="0,6"
+                                        Click="BlockKindTile_Click"/>
+                                <Button Content="⇤" ToolTip="减少缩进 (Shift+Tab)" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14" Padding="0,6"
+                                        Click="BlockIndentDecrease_Click"/>
+                                <Button Content="⇥" ToolTip="增加缩进 (Tab)" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="14" Padding="0,6"
+                                        Click="BlockIndentIncrease_Click"/>
+                                <Button Content="✨" ToolTip="一键解析本篇中的 # / 1. / - / ** 等 Markdown 语法" Focusable="False"
+                                        Style="{StaticResource MiniIconButtonStyle}" FontSize="13.5" Padding="0,6"
+                                        Click="ConvertMarkdownBtn_Click"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
+                <!-- 划词自动浮现的荧光笔颜色标记工具条（不抢输入框焦点） -->
+                <Popup x:Name="StickySelectionMarkerPopup"
+                       PlacementTarget="{Binding ElementName=StickyRichBox}"
+                       Placement="Relative"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       Focusable="False"
+                       PopupAnimation="Fade">
+                    <Border Margin="6"
+                            CornerRadius="11"
+                            Background="{DynamicResource MenuBgBrush}"
+                            BorderBrush="{DynamicResource MenuBorderBrush}"
+                            BorderThickness="1.2"
+                            Padding="7,4"
+                            Focusable="False">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.24" Color="#0F172A"/>
+                        </Border.Effect>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Focusable="False">
+                            <!-- 5 支荧光笔底色圆点 -->
+                            <StackPanel x:Name="StickyFloatingBgDotsPanel"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Focusable="False"/>
+
+                            <Border Width="1" Height="15" Background="{DynamicResource GlassDividerBrush}" Margin="5,0"/>
+
+                            <!-- 3 种重点文字色 -->
+                            <Button Content="A" ToolTip="标红重点字" Tag="red" Focusable="False"
+                                    Style="{StaticResource MiniIconButtonStyle}" Foreground="#EF4444"
+                                    FontWeight="Bold" FontSize="13" Padding="5,2"
+                                    Click="CtxHighlightFg_Click"/>
+                            <Button Content="A" ToolTip="琥珀橙重点字" Tag="orange" Focusable="False"
+                                    Style="{StaticResource MiniIconButtonStyle}" Foreground="#F59E0B"
+                                    FontWeight="Bold" FontSize="13" Padding="5,2"
+                                    Click="CtxHighlightFg_Click"/>
+                            <Button Content="A" ToolTip="深海蓝重点字" Tag="blue" Focusable="False"
+                                    Style="{StaticResource MiniIconButtonStyle}" Foreground="#3B82F6"
+                                    FontWeight="Bold" FontSize="13" Padding="5,2"
+                                    Click="CtxHighlightFg_Click"/>
+
+                            <Border Width="1" Height="15" Background="{DynamicResource GlassDividerBrush}" Margin="5,0"/>
+
+                            <!-- 加粗 / 下划线 -->
+                            <Button Content="B" ToolTip="加粗 (Ctrl+B)" Focusable="False"
+                                    Style="{StaticResource MiniIconButtonStyle}" FontWeight="Bold" FontSize="13" Padding="6,2"
+                                    Click="MarkerBoldBtn_Click"/>
+                            <Button ToolTip="下划线 (Ctrl+U)" Focusable="False"
+                                    Style="{StaticResource MiniIconButtonStyle}" FontSize="12.5" Padding="6,2"
+                                    Click="MarkerUnderlineBtn_Click">
+                                <TextBlock Text="U" TextDecorations="Underline" FontWeight="SemiBold"/>
+                            </Button>
+
+                            <Border Width="1" Height="15" Background="{DynamicResource GlassDividerBrush}" Margin="5,0"/>
+
+                            <Button Content="同词" ToolTip="把整篇便签里所有相同的词一起高亮标记" Focusable="False"
+                                    Style="{StaticResource MiniIconButtonStyle}" FontSize="11.5" Padding="5,2"
+                                    Click="MarkerAllSameWordBtn_Click"/>
+
+                            <Button Content="✕" ToolTip="清除选中文字的标记" Focusable="False"
+                                    Style="{StaticResource MiniIconButtonStyle}" Foreground="{DynamicResource DangerTextBrush}"
+                                    FontSize="11.5" Padding="5,2"
+                                    Click="MarkerClearBtn_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
                 <TextBlock x:Name="StickyEmptyPlaceholder"
-                           Text="点击输入待办事项（或点右上角 ＋待办）..."
+                           Text="点击输入内容（点 ¶ 切换标题/列表，选中文字可涂荧光笔颜色）..."
                            Foreground="{DynamicResource TextMutedBrush}"
                            FontFamily="DengXian, Microsoft YaHei"
-                           FontSize="13.5"
-                           Margin="16,8,14,0"
+                           FontSize="13"
+                           Margin="28,8,14,0"
                            VerticalAlignment="Top"
                            TextWrapping="Wrap"
                            IsHitTestVisible="False"/>
