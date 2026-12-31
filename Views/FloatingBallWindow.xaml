@@ -1,0 +1,84 @@
+﻿<Window x:Class="FloatNote.Views.FloatingBallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FloatNote"
+        Width="78"
+        Height="78"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+
+    <Grid Background="Transparent">
+        <!-- 52x52 极简干净的圆弧方块 + 单线条几何书写图标（带微透明底衬杜绝边角与角标鼠标穿透死角） -->
+        <Grid x:Name="OrbContainer"
+              Width="52"
+              Height="52"
+              Background="#02FFFFFF"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Cursor="Hand"
+              RenderTransformOrigin="0.5,0.5"
+              MouseEnter="OrbContainer_MouseEnter"
+              MouseLeave="OrbContainer_MouseLeave"
+              MouseLeftButtonDown="OrbContainer_MouseLeftButtonDown"
+              MouseMove="OrbContainer_MouseMove"
+              MouseLeftButtonUp="OrbContainer_MouseLeftButtonUp"
+              LostMouseCapture="OrbContainer_LostMouseCapture"
+              MouseRightButtonUp="OrbContainer_MouseRightButtonUp">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="OrbScale" ScaleX="1.0" ScaleY="1.0"/>
+            </Grid.RenderTransform>
+
+            <!-- 极简磨砂圆角方块底板 -->
+            <Border CornerRadius="15"
+                    Background="{DynamicResource FloatIconBgBrush}"
+                    BorderBrush="{DynamicResource FloatIconBorderBrush}"
+                    BorderThickness="1.2">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.22" Color="#0F172A"/>
+                </Border.Effect>
+            </Border>
+
+            <!-- Feather/Lucide 极简几何线条图标：圆角框 + 极简斜笔 -->
+            <Canvas Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                <!-- 开口圆角便签框 -->
+                <Path Data="M 10,3 L 5,3 A 2.5,2.5 0 0 0 2.5,5.5 L 2.5,17 A 2.5,2.5 0 0 0 5,19.5 L 16.5,19.5 A 2.5,2.5 0 0 0 19,17 L 19,12"
+                      Stroke="{DynamicResource FloatIconGlyphBrush}"
+                      StrokeThickness="1.85"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"/>
+                <!-- 极简斜向书写笔尖 -->
+                <Path Data="M 16.8,2.2 A 1.6,1.6 0 0 1 19.1,4.5 L 11.2,12.4 L 8.0,13.2 L 8.8,10.0 Z"
+                      Stroke="{DynamicResource FloatIconGlyphBrush}"
+                      StrokeThickness="1.75"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"/>
+            </Canvas>
+
+            <!-- 右上角克制小巧的胶囊角标 -->
+            <Border x:Name="CountBadge"
+                    Background="{DynamicResource FloatBadgeBgBrush}"
+                    CornerRadius="8.5"
+                    MinWidth="17"
+                    Height="17"
+                    Padding="4,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,-2,-2,0">
+                <TextBlock x:Name="CountText"
+                           Text="1"
+                           Foreground="{DynamicResource FloatBadgeTextBrush}"
+                           FontFamily="Segoe UI, Microsoft YaHei"
+                           FontSize="10"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,85 @@
+﻿<Window x:Class="FloatNote.Views.ScreenCaptureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FloatNote Screen Capture"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Cursor="Cross"
+        KeyDown="Window_KeyDown"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseMove="Window_MouseMove"
+        MouseLeftButtonUp="Window_MouseLeftButtonUp"
+        MouseRightButtonUp="Window_MouseRightButtonUp">
+
+    <Grid x:Name="RootGrid">
+        <!-- 冻结桌面快照底图 -->
+        <Image x:Name="FrozenScreenImage" Stretch="Fill"/>
+
+        <!-- 挖空遮罩：选区外部压暗，选区内部保持原图高清高亮 -->
+        <Path fillOp:IsHitTestVisible="False"
+              xmlns:fillOp="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              Fill="#6B0F172A">
+            <Path.Data>
+                <CombinedGeometry GeometryCombineMode="Exclude">
+                    <CombinedGeometry.Geometry1>
+                        <RectangleGeometry x:Name="FullMaskRect" Rect="0,0,1920,1080"/>
+                    </CombinedGeometry.Geometry1>
+                    <CombinedGeometry.Geometry2>
+                        <RectangleGeometry x:Name="CutoutRect" Rect="0,0,0,0"/>
+                    </CombinedGeometry.Geometry2>
+                </CombinedGeometry>
+            </Path.Data>
+        </Path>
+
+        <!-- 选区边框与顶部提示浮层 -->
+        <Canvas IsHitTestVisible="False">
+            <Border x:Name="SelectionBorder"
+                    Visibility="Collapsed"
+                    BorderBrush="#38BDF8"
+                    BorderThickness="2"
+                    Background="Transparent">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.65" Color="#0284C7"/>
+                </Border.Effect>
+            </Border>
+
+            <!-- 选区像素尺寸标签 -->
+            <Border x:Name="SizeTagBorder"
+                    Visibility="Collapsed"
+                    Background="#E00F172A"
+                    BorderBrush="#5538BDF8"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="9,4">
+                <TextBlock x:Name="SizeTagText"
+                           Text="0 × 0"
+                           Foreground="#F8FAFC"
+                           FontFamily="Microsoft YaHei UI"
+                           FontSize="12.5"/>
+            </Border>
+        </Canvas>
+
+        <!-- 屏幕顶部操作提示胶囊 -->
+        <Border x:Name="TopHintBanner"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,36,0,0"
+                Background="#DF0F172A"
+                BorderBrush="#6638BDF8"
+                BorderThickness="1.2"
+                CornerRadius="20"
+                Padding="20,9"
+                IsHitTestVisible="False">
+            <TextBlock x:Name="HintBannerText"
+                       Text="按住鼠标左键框选识别区域 · 松开自动识别 · 右键或按 Esc 取消"
+                       Foreground="#F8FAFC"
+                       FontFamily="Microsoft YaHei UI"
+                       FontSize="14"
+                       FontWeight="SemiBold"/>
+        </Border>
+    </Grid>
+</Window>

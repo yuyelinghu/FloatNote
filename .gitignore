@@ -1,0 +1,20 @@
+# 个人便签数据与本地截图（切勿提交个人隐私数据）
+FloatNote.data.json
+FloatNote.data.json.bak
+FloatNote.data.json.tmp
+FloatNote.images/
+
+# 编译中间目录与构建产物
+bin/
+obj/
+.vs/
+*.user
+*.suo
+FloatNote.exe
+FloatNote.pdb
+ocr/FloatNote.NativeOcr.dll
+ocr/FloatNote.NativeOcr.pdb
+
+# 打包生成的发布压缩包
+FloatNote_*.zip
+*.zip

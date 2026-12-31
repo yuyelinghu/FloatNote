@@ -1,0 +1,408 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- =========================================================
+         默认基础主题色槽（运行时由 App.ApplyTheme 动态切换 6 套玻璃/纸张主题）
+         ========================================================= -->
+    <LinearGradientBrush x:Key="GlassWindowBgBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FAF6EE" Offset="0.0"/>
+        <GradientStop Color="#F6F0E4" Offset="0.55"/>
+        <GradientStop Color="#F3ECE0" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GlassOuterRimBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E2D9C5" Offset="0.0"/>
+        <GradientStop Color="#D6CCB8" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="GlassHeaderBgBrush" Color="#F4EFE4"/>
+    <SolidColorBrush x:Key="GlassSidebarBgBrush" Color="#EFE9DC"/>
+    <SolidColorBrush x:Key="GlassEditorSheetBgBrush" Color="#FFFDF8"/>
+    <SolidColorBrush x:Key="GlassFooterBgBrush" Color="#F7F2E8"/>
+    <SolidColorBrush x:Key="GlassDividerBrush" Color="#E3DAC8"/>
+
+    <SolidColorBrush x:Key="GlassCardBgBrush" Color="#FAF6EE"/>
+    <SolidColorBrush x:Key="GlassCardHoverBrush" Color="#FFFDF9"/>
+    <SolidColorBrush x:Key="GlassCardSelectedBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="GlassCardBorderBrush" Color="#E4DCCB"/>
+    <SolidColorBrush x:Key="GlassCardSelectedBorderBrush" Color="#D97706"/>
+
+    <SolidColorBrush x:Key="GlassInputBgBrush" Color="#FFFDF9"/>
+    <SolidColorBrush x:Key="GlassBtnBgBrush" Color="#FAF6EE"/>
+    <SolidColorBrush x:Key="GlassBtnHoverBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="GlassBtnBorderBrush" Color="#DFD6C4"/>
+
+    <LinearGradientBrush x:Key="AccentGlassBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#D97706" Offset="0.0"/>
+        <GradientStop Color="#B45309" Offset="1.0"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGlassHoverBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#B45309" Offset="0.0"/>
+        <GradientStop Color="#92400E" Offset="1.0"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="SelectionHighlightBrush" Color="#44D97706"/>
+
+    <SolidColorBrush x:Key="DangerGlassBgBrush" Color="#18DC2626"/>
+    <SolidColorBrush x:Key="DangerGlassHoverBrush" Color="#2EDC2626"/>
+    <SolidColorBrush x:Key="DangerTextBrush" Color="#DC2626"/>
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#292524"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#57534E"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#8C857B"/>
+    <SolidColorBrush x:Key="CaretAccentBrush" Color="#B45309"/>
+    <SolidColorBrush x:Key="ToggleCheckedBgBrush" Color="#26D97706"/>
+    <SolidColorBrush x:Key="ToggleCheckedBorderBrush" Color="#AAD97706"/>
+    <SolidColorBrush x:Key="ToggleCheckedTextBrush" Color="#92400E"/>
+
+    <!-- 悬浮小图标专用画刷（自动跟随主题明暗质感） -->
+    <LinearGradientBrush x:Key="FloatIconBgBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F8FFFFFF" Offset="0.0"/>
+        <GradientStop Color="#F2F8FAFC" Offset="1.0"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FloatIconBorderBrush" Color="#D0CBD5E1"/>
+    <SolidColorBrush x:Key="FloatIconGlyphBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="FloatBadgeBgBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="FloatBadgeTextBrush" Color="#FFFFFF"/>
+
+    <SolidColorBrush x:Key="MenuBgBrush" Color="#FCF9F2"/>
+    <SolidColorBrush x:Key="MenuBorderBrush" Color="#DCD3C0"/>
+    <SolidColorBrush x:Key="MenuHoverBrush" Color="#1FD97706"/>
+
+    <!-- 现代圆润细滚动条 -->
+    <Style x:Key="GlassScrollBarThumb" TargetType="{x:Type Thumb}">
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border x:Name="ThumbBorder"
+                            CornerRadius="4"
+                            Background="#3864748B"
+                            Margin="2"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ThumbBorder" Property="Background" Value="#6664748B"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type ScrollBar}">
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="10"/>
+                <Setter Property="Height" Value="Auto"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ScrollBar}">
+                            <Grid Background="Transparent">
+                                <Track Name="PART_Track" IsDirectionReversed="True">
+                                    <Track.Thumb>
+                                        <Thumb Style="{StaticResource GlassScrollBarThumb}"/>
+                                    </Track.Thumb>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto"/>
+                <Setter Property="Height" Value="10"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ScrollBar}">
+                            <Grid Background="Transparent">
+                                <Track Name="PART_Track" IsDirectionReversed="False">
+                                    <Track.Thumb>
+                                        <Thumb Style="{StaticResource GlassScrollBarThumb}"/>
+                                    </Track.Thumb>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 舒展圆弧次级按钮 -->
+    <Style x:Key="GlassButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{DynamicResource GlassBtnBgBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBtnBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="13,7"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="FontFamily" Value="DengXian, Microsoft YaHei"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassBtnHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.82"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 轻透小按钮 -->
+    <Style x:Key="MiniIconButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="7,4"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontFamily" Value="DengXian, Microsoft YaHei"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="7"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassBtnHoverBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 主强调按钮 -->
+    <Style x:Key="PrimaryGlassButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{DynamicResource AccentGlassBrush}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="15,7"/>
+        <Setter Property="FontSize" Value="13.8"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="DengXian, Microsoft YaHei"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentGlassHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.86"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 删除按钮 -->
+    <Style x:Key="DangerGlassButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{DynamicResource DangerGlassBgBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+        <Setter Property="BorderBrush" Value="#38EF4444"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="13,7"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="FontFamily" Value="DengXian, Microsoft YaHei"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource DangerGlassHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.82"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 状态切换开关 -->
+    <Style x:Key="GlassToggleButtonStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Background" Value="{DynamicResource GlassBtnBgBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBtnBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="12,7"/>
+        <Setter Property="FontSize" Value="13.2"/>
+        <Setter Property="FontFamily" Value="DengXian, Microsoft YaHei"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource GlassBtnHoverBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ToggleCheckedBgBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ToggleCheckedBorderBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource ToggleCheckedTextBrush}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 圆弧角右键菜单（支持二级子菜单） -->
+    <Style TargetType="{x:Type ContextMenu}">
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FontFamily" Value="DengXian, Microsoft YaHei"/>
+        <Setter Property="FontSize" Value="13.8"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContextMenu}">
+                    <Border Background="{DynamicResource MenuBgBrush}"
+                            BorderBrush="{DynamicResource MenuBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="6"
+                            Margin="10">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.22" Color="#0F172A"/>
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type MenuItem}">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="Padding" Value="15,9"/>
+        <Setter Property="FontSize" Value="13.8"/>
+        <Setter Property="FontFamily" Value="DengXian, Microsoft YaHei"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type MenuItem}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Grid.Column="0"
+                                                  ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SubArrow"
+                                           Grid.Column="1"
+                                           Text="▸"
+                                           Margin="14,0,0,0"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           Visibility="Collapsed"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <Popup x:Name="PART_Popup"
+                               AllowsTransparency="True"
+                               Placement="Right"
+                               HorizontalOffset="-2"
+                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <Border Background="{DynamicResource MenuBgBrush}"
+                                    BorderBrush="{DynamicResource MenuBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="6"
+                                    Margin="8">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.22" Color="#0F172A"/>
+                                </Border.Effect>
+                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="True">
+                            <Setter TargetName="SubArrow" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource MenuHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type Separator}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Border Height="1" Background="{DynamicResource GlassDividerBrush}" Margin="10,6"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
